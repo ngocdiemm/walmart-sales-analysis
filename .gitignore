@@ -1,0 +1,15 @@
+# macOS
+.DS_Store
+
+# R
+.RData
+.Rhistory
+.Rproj.user/
+Rplots.pdf
+
+# Quarto
+.quarto/
+*_files/
+
+# Office temporary files
+~$*
