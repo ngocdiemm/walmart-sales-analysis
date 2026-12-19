@@ -1,7 +1,7 @@
 # =============================================================================
 # 03_eda.R: Exploratory data analysis
 #   Input : walmart (from 02_clean_data.R)
-#   Output: outputs/fig1-fig6, fig9 and printed test results
+#   Output: outputs/fig1-fig5, fig8 and printed test results
 # =============================================================================
 library(dplyr)
 library(tidyr)
@@ -45,27 +45,10 @@ print(p_trend)
 ggsave("outputs/fig1_sales_trend.png", p_trend, width = 11, height = 5, dpi = 300)
 
 # -----------------------------------------------------------------------------
-# Step 2. Average sales by store (bar plot)
-#   Input : walmart
-#   Output: outputs/fig2_sales_by_store.png
-# -----------------------------------------------------------------------------
-store_avg <- walmart %>%
-  group_by(Store) %>%
-  summarise(Avg_Sales = mean(Weekly_Sales) / 1e6, .groups = "drop")
-
-p_store <- ggplot(store_avg, aes(reorder(Store, -Avg_Sales), Avg_Sales)) +
-  geom_col(fill = "steelblue") +
-  labs(title = "Average weekly sales by store", x = "Store", y = "Sales (million USD)") +
-  theme_minimal(base_size = 10) +
-  theme(panel.grid.major.x = element_blank())
-print(p_store)
-ggsave("outputs/fig2_sales_by_store.png", p_store, width = 11, height = 4.5, dpi = 300)
-
-# -----------------------------------------------------------------------------
-# Step 3. Holiday vs non-holiday weeks (boxplot + Welch t-test)
+# Step 2. Holiday vs non-holiday weeks (boxplot + Welch t-test)
 #   Input : walmart
 #   Output: printed summary table and t-test
-#           outputs/fig3_holiday_effect.png
+#           outputs/fig2_holiday_effect.png
 #   H0: mean sales in holiday weeks = mean sales in non-holiday weeks.
 # -----------------------------------------------------------------------------
 holiday_table <- walmart %>%
@@ -84,13 +67,13 @@ p_holiday <- ggplot(walmart, aes(Holiday_Flag, Weekly_Sales / 1e6, fill = Holida
        x = NULL, y = "Weekly sales (million USD)") +
   theme_minimal()
 print(p_holiday)
-ggsave("outputs/fig3_holiday_effect.png", p_holiday, width = 6, height = 4.5, dpi = 300)
+ggsave("outputs/fig2_holiday_effect.png", p_holiday, width = 6, height = 4.5, dpi = 300)
 
 # -----------------------------------------------------------------------------
-# Step 4. Sales by month (boxplot + one-way ANOVA)
+# Step 3. Sales by month (boxplot + one-way ANOVA)
 #   Input : walmart
 #   Output: printed ANOVA table
-#           outputs/fig4_sales_by_month.png
+#           outputs/fig3_sales_by_month.png
 #   H0: mean sales are equal across the 12 months.
 # -----------------------------------------------------------------------------
 month_anova <- aov(Weekly_Sales ~ Month, data = walmart)
@@ -101,13 +84,13 @@ p_month <- ggplot(walmart, aes(Month, Weekly_Sales / 1e6)) +
   labs(title = "Weekly sales by month", x = NULL, y = "Weekly sales (million USD)") +
   theme_minimal()
 print(p_month)
-ggsave("outputs/fig4_sales_by_month.png", p_month, width = 8, height = 4.5, dpi = 300)
+ggsave("outputs/fig3_sales_by_month.png", p_month, width = 8, height = 4.5, dpi = 300)
 
 # -----------------------------------------------------------------------------
-# Step 5. Outliers by month (bar plot)
+# Step 4. Outliers by month (bar plot)
 #   Input : walmart (column Outlier)
 #   Output: outlier_month (outlier count per month)
-#           outputs/fig5_outliers_by_month.png
+#           outputs/fig4_outliers_by_month.png
 # -----------------------------------------------------------------------------
 outlier_month <- walmart %>%
   filter(Outlier) %>%
@@ -125,13 +108,13 @@ p_out <- ggplot(outlier_month, aes(Month, n, fill = Season)) +
   theme_minimal() +
   theme(panel.grid.major.x = element_blank(), legend.position = "top")
 print(p_out)
-ggsave("outputs/fig5_outliers_by_month.png", p_out, width = 8, height = 4.5, dpi = 300)
+ggsave("outputs/fig4_outliers_by_month.png", p_out, width = 8, height = 4.5, dpi = 300)
 
 # -----------------------------------------------------------------------------
-# Step 6. Correlation matrix (heatmap)
+# Step 5. Correlation matrix (heatmap)
 #   Input : walmart
 #   Output: printed correlation matrix
-#           outputs/fig6_correlation.png
+#           outputs/fig5_correlation.png
 # -----------------------------------------------------------------------------
 num_vars <- walmart %>%
   mutate(Holiday = as.integer(Holiday_Flag == "Holiday")) %>%
@@ -151,12 +134,12 @@ p_cor <- ggplot(cor_long, aes(Var1, Var2, fill = r)) +
   theme_minimal() +
   theme(axis.text.x = element_text(angle = 45, hjust = 1))
 print(p_cor)
-ggsave("outputs/fig6_correlation.png", p_cor, width = 6.5, height = 5.5, dpi = 300)
+ggsave("outputs/fig5_correlation.png", p_cor, width = 6.5, height = 5.5, dpi = 300)
 
 # -----------------------------------------------------------------------------
-# Step 7. Sales by month with outlier weeks (combines fig4 and fig5)
+# Step 6. Sales by month with outlier weeks (combines fig3 and fig4)
 #   Input : walmart, outlier_month
-#   Output: outputs/fig9_sales_outliers_by_month.png
+#   Output: outputs/fig8_sales_outliers_by_month.png
 #   Grey boxes = sales per month; points = outlier weeks, red for Nov-Dec;
 #   numbers on top = outliers per month.
 # -----------------------------------------------------------------------------
@@ -180,4 +163,4 @@ p_month_out <- ggplot(walmart, aes(Month, Weekly_Sales / 1e6)) +
   theme_minimal() +
   theme(panel.grid.major.x = element_blank(), legend.position = "top")
 print(p_month_out)
-ggsave("outputs/fig9_sales_outliers_by_month.png", p_month_out, width = 9, height = 5, dpi = 300)
+ggsave("outputs/fig8_sales_outliers_by_month.png", p_month_out, width = 9, height = 5, dpi = 300)

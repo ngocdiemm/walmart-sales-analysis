@@ -2,7 +2,7 @@
 # 05_evaluation_question2.R: Q2 evaluation on the 12 test weeks
 #   Input : test_q2, lm_q2, rf_q2, pred_naive (from 04_model_question2.R)
 #   Output: outputs/table3_question2_evaluation.csv
-#           outputs/fig8_question2_predicted_vs_actual.png
+#           outputs/fig7_question2_predicted_vs_actual.png
 # =============================================================================
 library(ggplot2)
 
@@ -30,7 +30,7 @@ write.csv(round(q2_eval, 2), "outputs/table3_question2_evaluation.csv")
 # -----------------------------------------------------------------------------
 # Step 2. Predicted vs actual plot
 #   Input : test_q2, pred_naive, pred_lm, pred_rf, q2_eval
-#   Output: outputs/fig8_question2_predicted_vs_actual.png (metrics shown in the legend)
+#   Output: outputs/fig7_question2_predicted_vs_actual.png (metrics shown in the legend)
 # -----------------------------------------------------------------------------
 pred_df <- data.frame(
   Date   = rep(test_q2$Date, 4),
@@ -67,4 +67,4 @@ p_pred <- ggplot(pred_df, aes(Date, Sales, colour = Series)) +
   theme_minimal() +
   theme(legend.position = "bottom")
 print(p_pred)
-ggsave("outputs/fig8_question2_predicted_vs_actual.png", p_pred, width = 9, height = 5.5, dpi = 300)
+ggsave("outputs/fig7_question2_predicted_vs_actual.png", p_pred, width = 9, height = 5.5, dpi = 300)

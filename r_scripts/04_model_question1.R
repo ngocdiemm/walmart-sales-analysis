@@ -3,7 +3,7 @@
 #   Input : walmart (from 02_clean_data.R)
 #   Output: fe_fit, re_fit
 #           outputs/table1_question1_re_coefficients.csv
-#           outputs/fig7_question1_effects.png
+#           outputs/fig6_question1_effects.png
 # =============================================================================
 library(dplyr)
 library(plm)
@@ -63,7 +63,7 @@ write.csv(round(coef_table, 4), "outputs/table1_question1_re_coefficients.csv")
 # -----------------------------------------------------------------------------
 # Step 5. Effect chart
 #   Input : re_fit
-#   Output: outputs/fig7_question1_effects.png (% change with 95% confidence interval)
+#   Output: outputs/fig6_question1_effects.png (% change with 95% confidence interval)
 # -----------------------------------------------------------------------------
 re_coefs <- summary(re_fit)$coefficients[terms_q1, ]
 effects_df <- data.frame(
@@ -98,4 +98,4 @@ p_effects <- ggplot(effects_df, aes(Pct, Label, colour = Group)) +
   theme(legend.position = "none",
         strip.text.y = element_text(angle = 0, hjust = 0, face = "bold"))
 print(p_effects)
-ggsave("outputs/fig7_question1_effects.png", p_effects, width = 9, height = 7, dpi = 300)
+ggsave("outputs/fig6_question1_effects.png", p_effects, width = 9, height = 7, dpi = 300)

@@ -23,10 +23,10 @@ execute:
 # Run main.R first: this report reads the figures and tables it saves in outputs/.
 library(knitr)
 
-re_tab   <- read.csv("outputs/table1_question1_re_coefficients.csv", check.names = FALSE)
+re_tab   <- read.csv("../outputs/table1_question1_re_coefficients.csv", check.names = FALSE)
 names(re_tab)[1] <- "Term"
-fit_tab  <- read.csv("outputs/table2_question1_model_fit.csv")
-q2_tab   <- read.csv("outputs/table3_question2_evaluation.csv", check.names = FALSE)
+fit_tab  <- read.csv("../outputs/table2_question1_model_fit.csv")
+q2_tab   <- read.csv("../outputs/table3_question2_evaluation.csv", check.names = FALSE)
 names(q2_tab)[1] <- "Method"
 
 pct <- function(term) {                     # % effect of one term, e.g. "+37.7%"
@@ -114,25 +114,18 @@ Forecasts were evaluated on the 12 test weeks with **RMSE** (penalizes large mis
 #| label: fig-trend
 #| fig-cap: "Total weekly sales of all 45 stores. Red dots are the weeks flagged as holidays."
 #| out-width: "100%"
-include_graphics("outputs/fig1_sales_trend.png")
+include_graphics("../outputs/fig1_sales_trend.png")
 ```
 
 @fig-trend shows that total sales are flat at around 46 million USD per week, apart from two peaks every year: **Thanksgiving week** (about 66 million) and **the two weeks before Christmas** (77–81 million). The flagged Christmas week itself is one of the lowest weeks of the year. This confirms the need for the Pre-Christmas group.
 
-```{r}
-#| label: fig-store
-#| fig-cap: "Average weekly sales by store."
-#| out-width: "100%"
-include_graphics("outputs/fig2_sales_by_store.png")
-```
-
-Sales levels differ greatly between stores (@fig-store). The top store (Store 20, 2.11 million USD per week) sells about **8 times** as much as the lowest one (Store 33, 0.26 million). This is why outliers were computed within each store and why the model compares each store with itself.
+Sales levels differ greatly between stores. The top store (Store 20, 2.11 million USD per week) sells about **8 times** as much as the lowest one (Store 33, 0.26 million). This is why outliers were computed within each store and why the model compares each store with itself.
 
 ```{r}
 #| label: fig-outliers
 #| fig-cap: "Number of outlier weeks by month (flagged within each store)."
 #| out-width: "80%"
-include_graphics("outputs/fig5_outliers_by_month.png")
+include_graphics("../outputs/fig4_outliers_by_month.png")
 ```
 
 **85% of the outliers (254 of 300) fall in November and December** (@fig-outliers). They are holiday-season peaks, not data errors, which supports keeping them.
@@ -149,7 +142,7 @@ Other findings:
 #| label: fig-effects
 #| fig-cap: "Effect of each factor on weekly sales within the same store (random effects model, 95% confidence intervals)."
 #| out-width: "85%"
-include_graphics("outputs/fig7_question1_effects.png")
+include_graphics("../outputs/fig6_question1_effects.png")
 ```
 
 ```{r}
@@ -183,7 +176,7 @@ kable(data.frame(Factor = labels,
 #| label: fig-forecast
 #| fig-cap: "Store 1: actual sales vs the three forecasts over the 12 test weeks. The legend shows each method's errors."
 #| out-width: "100%"
-include_graphics("outputs/fig8_question2_predicted_vs_actual.png")
+include_graphics("../outputs/fig7_question2_predicted_vs_actual.png")
 ```
 
 ```{r}
