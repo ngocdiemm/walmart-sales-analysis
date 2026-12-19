@@ -1,0 +1,21 @@
+"","RE_estimate","RE_pct","RE_p"
+"Temperature_z",0.0146,1.4707,3e-04
+"Fuel_Price_z",-0.0075,-0.7503,2e-04
+"CPI_z",0.0201,2.0347,0.3872
+"Unemployment_z",-0.0505,-4.9205,0
+"Holiday_TypeSuper Bowl",0.0372,3.7862,0
+"Holiday_TypeLabor Day",0.0627,6.4715,0
+"Holiday_TypeThanksgiving",0.3197,37.67,0
+"Holiday_TypePre-Christmas",0.25,28.3996,0
+"Holiday_TypeChristmas",-0.1766,-16.1902,0
+"MonthFeb",0.1098,11.6071,0
+"MonthMar",0.0811,8.4448,0
+"MonthApr",0.0845,8.8213,0
+"MonthMay",0.0862,9.0024,0
+"MonthJun",0.1064,11.2275,0
+"MonthJul",0.0707,7.3209,0
+"MonthAug",0.0821,8.5564,0
+"MonthSep",0.0229,2.3139,0.0203
+"MonthOct",0.0499,5.1147,0
+"MonthNov",0.0982,10.3155,0
+"MonthDec",0.2079,23.107,0

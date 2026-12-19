@@ -1,0 +1,4 @@
+"","RMSE","MAE","MAPE"
+"Baseline_Same_Week_Last_Year",66848.81,55165.04,3.52
+"Linear_Regression",116821.43,104105.23,6.85
+"Random_Forest",69036.08,54060.04,3.47
