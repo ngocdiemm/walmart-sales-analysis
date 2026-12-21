@@ -45,7 +45,7 @@ This project uses weekly sales from 45 Walmart stores (2010–2012) to answer tw
 
 # Data Overview
 
-The data set (`raw_walmart_data.csv`) has **6,435 rows**: 45 stores observed over 143 weeks, from 5 February 2010 to 26 October 2012. Each row is one store in one week.
+The data comes from the *Walmart Dataset* published on Kaggle [1]. It has **6,435 rows**: 45 stores observed over 143 weeks, from 5 February 2010 to 26 October 2012, and each row is one store in one week (@tbl-vars).
 
 | Variable | Description |
 |---|---|
@@ -60,13 +60,7 @@ The data set (`raw_walmart_data.csv`) has **6,435 rows**: 45 stores observed ove
 
 : Variables in the data set {#tbl-vars}
 
-**Data quality checks** (`02_clean_data.R`):
-
-- No missing values and no duplicated rows.
-- No zero or negative sales. Every store has exactly 143 weeks, so the panel is balanced.
-- Economic variables are in plausible ranges (temperature −2 to 100 °F, fuel price 2.47–4.47 USD, unemployment 3.9–14.3%).
-
-The preprocessed data, with the new variables described below, is saved as `preprocessed_walmart_data.csv`.
+The data quality checks in `02_clean_data.R` found no missing values and no duplicated rows. There are no zero or negative sales, and every store has exactly 143 weeks, so the panel is balanced. The economic variables are in plausible ranges: temperature from −2 to 100 °F, fuel price from 2.47 to 4.47 USD and unemployment from 3.9% to 14.3%. The preprocessed data is saved as `preprocessed_walmart_data.csv`.
 
 # Methodology
 
@@ -74,17 +68,13 @@ The preprocessed data, with the new variables described below, is saved as `prep
 
 **Outliers.** Outliers were detected with the 1.5 × IQR rule, computed **within each store**. A pooled rule would only flag the high-selling stores, because sales levels differ so much between stores. This flagged **300 outlier weeks** out of 6,435. The outliers were **flagged, not removed**: most of them are holiday-season peaks, which are exactly what the models need to learn.
 
-**Holiday type.** The single `Holiday_Flag` hides important differences, so it was replaced by a new variable `Holiday_Type` with six groups: *None*, *Super Bowl*, *Labor Day*, *Thanksgiving*, *Christmas* and **Pre-Christmas**. Pre-Christmas covers the two weeks ending 11–24 December. These weeks are not flagged in the data, but they are the real shopping peak. The flagged "Christmas" week starts on 25 December, when the shopping is already done.
+**Holiday type.** The single `Holiday_Flag` hides important differences, so it was replaced by a new variable `Holiday_Type` with six groups: *None*, *Super Bowl*, *Labor Day*, *Thanksgiving*, *Christmas* and **Pre-Christmas**. Pre-Christmas covers the two weeks ending 11–24 December. These weeks are not flagged in the data, but they are the real shopping peak.
 
-**Other variables.** `Year`, `Month` and `Week` were taken from `Date`. The four economic variables were standardized (mean 0, standard deviation 1), so their effects are comparable and read as "per +1 standard deviation".
-
-## Exploratory analysis
-
-Plots of sales over time, by store, by month and by holiday status were used to find the main patterns. A Welch t-test compared holiday and non-holiday weeks, and a one-way ANOVA compared the 12 months.
+**Other variables.** `Year`, `Month` and `Week` were taken from `Date`. The four economic variables were standardized (mean 0, standard deviation 1), so their effects are comparable and read as "per +1 standard deviation". For exploration, a Welch t-test compared holiday and non-holiday weeks, and a one-way ANOVA compared the 12 months.
 
 ## Q1: Random effects panel model
 
-The data is a **panel**: the same 45 stores are observed every week. The main model is a **random effects model** (`plm` package), which gives each store its own baseline sales level and then measures how sales change **within the same store**:
+The data is a **panel**: the same 45 stores are observed every week. The main model is a **random effects model**, which gives each store its own baseline sales level and then measures how sales change **within the same store**:
 
 $$
 \log(\text{Sales}_{it}) = \alpha + u_i + \beta_1\,\text{Temp}_{it} + \beta_2\,\text{Fuel}_{it} + \beta_3\,\text{CPI}_{it} + \beta_4\,\text{Unemp}_{it} + \gamma_{\text{Holiday type}} + \delta_{\text{Month}} + \varepsilon_{it}
@@ -92,19 +82,13 @@ $$
 
 where *i* is the store, *t* is the week and $u_i$ is the store's own baseline.
 
-- **Log sales** turn every coefficient *b* into a percentage effect, $100 \times (e^{b} - 1)$%, which is fair for both high- and low-selling stores.
-- **Month** is included as a control. Without it, temperature would also pick up the seasonal shopping pattern.
-- **Random vs fixed effects.** The Hausman test gave $\chi^2 = 1.34$, df = 20, **p = 1.00**: the two models give practically the same coefficients, so random effects, which is more efficient, was chosen.
+Sales are modelled in logs, so every coefficient *b* can be read as a percentage effect of $100 \times (e^{b} - 1)$%, which is fair for both high- and low-selling stores. Month is included as a control, because without it temperature would also pick up the seasonal shopping pattern. To choose between random and fixed effects, the Hausman test was used. It gave $\chi^2 = 1.34$, df = 20 and **p = 1.00**, so the two models give practically the same coefficients, and random effects, which is more efficient, was chosen.
 
 ## Q2: Forecasting
 
-The 143 weeks of **Store 1** were split by time: the first **131 weeks for training** and the last **12 weeks for testing** (10 August – 26 October 2012). Three methods were compared:
+The 143 weeks of **Store 1** were split by time: the first **131 weeks for training** and the last **12 weeks for testing** (10 August – 26 October 2012). Three methods were compared. The **baseline** uses the sales of the same week one year earlier. **Linear regression** uses month, holiday type, temperature, fuel price, CPI and unemployment, and a **random forest** with 500 trees uses the same variables.
 
-1. **Baseline:** sales of the same week one year earlier. A store manager can use this rule without any model, so a model is only useful if it beats it.
-2. **Linear regression** on month, holiday type, temperature, fuel price, CPI and unemployment.
-3. **Random forest** (500 trees) on the same variables.
-
-Forecasts were evaluated on the 12 test weeks with **RMSE** (penalizes large misses), **MAE** (average miss in USD) and **MAPE** (average miss in %). Lower is better for all three.
+Forecasts were evaluated on the 12 test weeks with **RMSE**, which penalizes large misses, **MAE**, the average miss in USD, and **MAPE**, the average miss in percent. Lower is better for all three.
 
 # Data Analysis
 
@@ -113,7 +97,7 @@ Forecasts were evaluated on the 12 test weeks with **RMSE** (penalizes large mis
 ```{r}
 #| label: fig-trend
 #| fig-cap: "Total weekly sales of all 45 stores. Red dots are the weeks flagged as holidays."
-#| out-width: "100%"
+#| out-width: "78%"
 include_graphics("../outputs/fig1_sales_trend.png")
 ```
 
@@ -124,24 +108,20 @@ Sales levels differ greatly between stores. The top store (Store 20, 2.11 millio
 ```{r}
 #| label: fig-outliers
 #| fig-cap: "Number of outlier weeks by month (flagged within each store)."
-#| out-width: "80%"
+#| out-width: "60%"
 include_graphics("../outputs/fig4_outliers_by_month.png")
 ```
 
 **85% of the outliers (254 of 300) fall in November and December** (@fig-outliers). They are holiday-season peaks, not data errors, which supports keeping them.
 
-Other findings:
-
-- Holiday weeks sell on average **7.8% more** than other weeks (Welch t-test, p = 0.008). The difference is small because the single flag mixes very different holidays and misses the pre-Christmas peak.
-- Sales differ clearly between months (ANOVA, F = 11.19, p < 0.001); November and December are the highest, January the lowest.
-- All economic variables have very weak correlations with sales (|r| ≤ 0.11).
+The statistical tests point in the same direction. Holiday weeks sell on average **7.8% more** than other weeks (Welch t-test, p = 0.008), but this difference is small because the single flag mixes very different holidays and misses the pre-Christmas peak. Sales differ clearly between months (ANOVA, F = 11.19, p < 0.001), with November and December the highest and January the lowest. In contrast, all economic variables have very weak correlations with sales (|r| ≤ 0.11).
 
 ## Q1: What drives weekly sales?
 
 ```{r}
 #| label: fig-effects
 #| fig-cap: "Effect of each factor on weekly sales within the same store (random effects model, 95% confidence intervals)."
-#| out-width: "85%"
+#| out-width: "64%"
 include_graphics("../outputs/fig6_question1_effects.png")
 ```
 
@@ -162,20 +142,16 @@ kable(data.frame(Factor = labels,
       align = c("l", "r", "r"))
 ```
 
-@fig-effects and @tbl-q1 give the answer to Q1:
+@fig-effects and @tbl-q1 show that **the year-end holiday season dominates**. Thanksgiving week sells `r pct("Holiday_TypeThanksgiving")` more than a normal week of the same month, and each of the two pre-Christmas weeks sells `r pct("Holiday_TypePre-Christmas")` more. December itself adds `r pct("MonthDec")` compared with January, so a pre-Christmas week sells about **58% more** than a normal January week. The flagged Christmas week, in contrast, sells `r sprintf("%.1f%%", abs(re_tab$RE_pct[re_tab$Term == "Holiday_TypeChristmas"]))` less, because it starts on Christmas Day, after the shopping is done. Super Bowl (`r pct("Holiday_TypeSuper Bowl")`) and Labor Day (`r pct("Holiday_TypeLabor Day")`) have only small effects.
 
-- **The year-end holiday season dominates.** Thanksgiving week sells `r pct("Holiday_TypeThanksgiving")` more than a normal week of the same month, and each of the two pre-Christmas weeks sells `r pct("Holiday_TypePre-Christmas")` more. December itself adds `r pct("MonthDec")` compared with January. Together, a pre-Christmas week sells about **58% more** than a normal January week.
-- **The flagged Christmas week sells `r sprintf("%.1f%%", abs(re_tab$RE_pct[re_tab$Term == "Holiday_TypeChristmas"]))` less**, because it starts on Christmas Day, after the shopping is done.
-- **Super Bowl (`r pct("Holiday_TypeSuper Bowl")`) and Labor Day (`r pct("Holiday_TypeLabor Day")`)** have only small effects.
-- **The economy matters little.** Unemployment is the only economic factor with a clear effect (`r pct("Unemployment_z")` per +1 SD). Temperature and fuel price change sales by less than 2%, and CPI is not significant (p = 0.39).
-- **Stores differ far more than weeks.** 97.7% of the variance in log sales lies between stores. Within a store, the model explains `r round(100 * r2_re)`% of the week-to-week variation (R² = `r r2_re`).
+**The economy matters little.** Unemployment is the only economic factor with a clear effect (`r pct("Unemployment_z")` per +1 SD). Temperature and fuel price change sales by less than 2%, and CPI is not significant (p = 0.39). Finally, **stores differ far more than weeks**: 97.7% of the variance in log sales lies between stores, and within a store the model explains `r round(100 * r2_re)`% of the week-to-week variation (R² = `r r2_re`).
 
 ## Q2: How accurate is the forecast?
 
 ```{r}
 #| label: fig-forecast
 #| fig-cap: "Store 1: actual sales vs the three forecasts over the 12 test weeks. The legend shows each method's errors."
-#| out-width: "100%"
+#| out-width: "74%"
 include_graphics("../outputs/fig7_question2_predicted_vs_actual.png")
 ```
 
@@ -190,109 +166,22 @@ kable(data.frame(Method = q2_tab$Method,
       align = c("l", "r", "r", "r"))
 ```
 
-- **No model clearly beats the simple baseline** (@tbl-q2). The random forest has a slightly lower MAE and MAPE (3.47% vs 3.52%) but a higher RMSE. Linear regression is clearly worse (MAPE 6.85%).
-- In @fig-forecast the random forest is almost a flat line: it gets the average level right but misses the week-to-week swings. The baseline follows the shape of the swings but is usually a little too low, because 2012 sales were higher than 2011.
-- In the linear regression only month and holiday type were significant; none of the economic variables were. A single store's sales mainly follow the calendar.
+**No model clearly beats the simple baseline** (@tbl-q2). The random forest has a slightly lower MAE and MAPE (3.47% vs 3.52%) but a higher RMSE, while linear regression is clearly worse (MAPE 6.85%). @fig-forecast explains why: the random forest is almost a flat line that gets the average level right but misses the week-to-week swings. The baseline follows the shape of the swings but is usually a little too low, because 2012 sales were higher than 2011.
 
 # Conclusion
 
-**Answers to the two questions**
+**Holidays drive weekly sales the most**, especially Thanksgiving and the two weeks before Christmas, which sell about 50–60% more than a normal January week. Economic factors have only small effects, and unemployment is the only clear one (about −5% per +1 SD). For forecasting, **the simple rule "same week last year" already predicts sales outside the holiday season within about 3.5%** (about 55,000 USD per week for Store 1), and the models tested here did not clearly improve on it.
 
-1. **Holidays drive weekly sales the most**, especially Thanksgiving and the two weeks before Christmas (about +50–60% compared with a normal January week). Economic factors have only small effects; unemployment is the only clear one (about −5% per +1 SD).
-2. **Outside the holiday season, the simple rule "same week last year" already forecasts sales within about 3.5%** (about 55,000 USD per week for Store 1). The models tested here did not clearly improve on it.
+For the business, this means stock and staff should be increased for **Thanksgiving week and the two weeks before Christmas**, and orders reduced for the week after Christmas and for January. Planning should be done **per store** rather than with one company-wide level, because store sales levels differ up to 8 times. Outside the holiday season, last year's sales for the same week are a good default forecast.
 
-**Business recommendations**
+The study has some limitations. Q2 was tested on one store and 12 weeks (August–October 2012), which do not include the holiday season, when forecasting is hardest. The forecasting models also used the actual economic values of the test weeks, which would not be known in advance in a real forecast. Finally, the data covers less than three years and has no information on promotions, prices or competitors.
 
-- Increase stock and staff for **Thanksgiving week and the two weeks before Christmas**, and reduce orders for the week after Christmas and for January.
-- No special plan is needed for Super Bowl or Labor Day.
-- **Plan per store**, not with one company-wide level, because store sales levels differ up to 8 times.
-- Use last year's sales for the same week as the default forecast outside the holiday season.
+# References {.unnumbered}
 
-**Limitations**
-
-- Q2 was tested on one store and 12 weeks (August–October 2012), which do not include the holiday season, when forecasting is hardest.
-- The forecasting models used the actual economic values of the test weeks, which would not be known in advance in a real forecast.
-- The t-test treats all weeks as independent, although weeks of the same store are related, so its p-value may be too small.
-- The data covers less than three years and has no information on promotions, prices or competitors.
+[1] yasserh. *Walmart Dataset* [Data set]. Kaggle. <https://www.kaggle.com/datasets/yasserh/walmart-dataset> (accessed December 2026).
 
 # Appendix A: Code {.unnumbered}
 
 All analysis was done in R. Running `main.R` reproduces every figure and table: `01_load_data.R` (load), `02_clean_data.R` (preprocessing), `03_eda.R` (exploratory analysis), `04_model_question1.R` and `04_model_question2.R` (models for Q1 and Q2), `05_evaluation_question1.R` and `05_evaluation_question2.R` (evaluation for Q1 and Q2). The raw and preprocessed data are in the `data/` folder.
 
-{{< pagebreak >}}
-
-# Appendix B: AI Usage Log {.unnumbered}
-
-<!-- DRAFT: every entry below must be checked and corrected by the author before submission.
-     Text in [square brackets] must be filled in by the author. -->
-
-**Name:** Le Thi Ngoc Diem
-
-☐ I did not use any AI tools for this report.
-
-## 1. AI Tools Used {.unnumbered}
-
-| AI tool | Version / model / plan | Main purpose |
-|---|---|---|
-| Claude Code (VS Code extension) | Claude Opus 5.5, [plan] | Writing and debugging R code, creating figures, explaining methods, drafting slide text and this report |
-| [other tools, e.g. grammar or translation tools, or N/A] | | |
-
-## 2. Extent of AI Use by Project Stage {.unnumbered}
-
-| Stage of the project | None | Minor | Moderate | Extensive |
-|---|:-:|:-:|:-:|:-:|
-| Topic / research question selection | ☑ | ☐ | ☐ | ☐ |
-| Finding or collecting data | ☑ | ☐ | ☐ | ☐ |
-| Data cleaning and preprocessing | ☐ | ☐ | ☐ | ☑ |
-| Writing code (or parsing) | ☐ | ☐ | ☐ | ☑ |
-| Debugging / fixing errors | ☐ | ☐ | ☐ | ☑ |
-| Choosing analysis methods / models | ☐ | ☐ | ☑ | ☐ |
-| Visualization (charts, tables) | ☐ | ☐ | ☐ | ☑ |
-| Interpreting results | ☐ | ☐ | ☑ | ☐ |
-| Drawing conclusions / recommendations | ☐ | ☐ | ☑ | ☐ |
-| Writing, editing, or translating text | ☐ | ☐ | ☐ | ☑ |
-| Other: N/A | | | | |
-
-*None: done entirely by yourself. Minor: small suggestions, syntax lookups, wording fixes. Moderate: AI drafted parts that you substantially revised. Extensive: AI produced most of this stage; you reviewed it.*
-
-## 3. Detailed AI Interaction Log {.unnumbered}
-
-Full chat history: [Claude Code session history / shared link].
-
-| # | Date | Tool | Project stage | Prompt / request (close summary) | AI output and how I used it | How I verified the output |
-|---|---|---|---|---|---|---|
-| 1 | [date] | Claude Code (Opus 5.5) | Writing code | Check that my R project runs; translate the code to English; reorganize the folders | Reviewed and restructured the scripts (`01`–`05`, `main.R`). Adopted | Ran `main.R` from start to end without errors |
-| 2 | [date] | Claude Code (Opus 5.5) | Choosing methods | Which model fits panel data of 45 stores × 143 weeks? Explain RMSE, MAE, MAPE | Suggested a random effects model (`plm`) with log sales, the Hausman test, and a "same week last year" baseline for Q2. Adopted | Checked the methods against the lectures (L6, L7); Hausman test p = 1.00 supports random effects |
-| 3 | 2026-12-18 | Claude Code (Opus 5.5) | Data preprocessing | Give me commands to check plausibility (sales ≤ 0, 143 weeks per store, date range) and outliers (1.5×IQR per store, flag only) | Gave R commands. Adopted; I ran them myself and used the output on my slides | Output: 0 sales ≤ 0, every store has 143 weeks, 300 outliers; outlier flags recomputed by hand matched exactly |
-| 4 | 2026-12-18 | Claude Code (Opus 5.5) | Visualization | Redraw the store chart with stores on the x-axis; draw outliers by month; add evaluation metrics to the forecast figure; combine the month and outlier charts; renumber figures in story order | Changed and added figures in `03_eda.R` and `05_evaluation_question2.R`. Adopted; I removed some figures (sales distribution, one combined chart) myself | Opened every figure and checked the numbers against the tables |
-| 5 | 2026-12-18 | Claude Code (Opus 5.5) | Choosing methods | Remove OLS; remove the store variable from the Q1 random forest; later remove the random forest from Q1 | OLS removed. Without the store variable the random forest ranked CPI and unemployment highest and gave holidays negative importance, which was misleading (they acted as a proxy for the store). **Rejected and reverted**; then I removed the Q1 random forest entirely | Compared the new ranking with the random effects results; reran `main.R` after each change |
-| 6 | 2026-12-18 | Claude Code (Opus 5.5) | Interpreting results | Explain what the outliers in the holiday boxplot are, what the random effects baseline means, why Store was the top variable | Explanations; it checked in the data that all 25 boxplot outliers in non-holiday weeks are pre-Christmas weeks. Used to correct my slide text | Checked the listed dates against the sales trend figure |
-| 7 | 2026-12-18 | Claude Code (Opus 5.5) | Writing / editing | Draft and correct short English slide texts; suggest which parts to keep within 6 slides | Drafted bullets and pointed out errors on my slides (e.g. "R²" used for % effects). Modified and shortened by me | Compared every number on the slides with the output tables |
-| 8 | 2026-12-18 | Claude Code (Opus 5.5) | Writing / editing | Write the final report in Quarto following the required structure | Drafted this report (`Walmart_Sales_Report.qmd`); numbers are read directly from the output tables. [Describe your revisions] | Rendered the report and checked every number against `outputs/` |
-
-## 4. Reflection {.unnumbered}
-
-**4.1 What did you do yourself, without AI?**
-
-[Your answer]
-
-**4.2 Did the AI make any errors or give misleading output? How did you detect and handle them?**
-
-[Your answer]
-
-**4.3 How did AI affect your learning and the quality of your report?**
-
-[Your answer]
-
-## 5. Declaration {.unnumbered}
-
-By signing below, I confirm that:
-
-- this log is a complete and honest account of my use of AI tools for this report;
-- I have reviewed, understood, and verified all AI-assisted content included in my report;
-- the data analysis, interpretation, and conclusions represent my own understanding and judgment, and I can explain them if asked;
-- I take full responsibility for the accuracy of the final report.
-
-| Signature (type your name) | Date |
-|---|---|
-| [type your name] | [date] |
+**GitHub link:** <https://github.com/ngocdiemm/walmart-sales-analysis>
